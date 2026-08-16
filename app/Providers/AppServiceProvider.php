@@ -27,12 +27,8 @@ class AppServiceProvider extends ServiceProvider
             }
         }
 
-        // Force HTTPS on Railway / any non-localhost production environment
-        if (
-            isset($_SERVER['HTTP_X_FORWARDED_PROTO']) ||
-            $this->app->environment('production') ||
-            (isset($_SERVER['SERVER_NAME']) && $_SERVER['SERVER_NAME'] !== 'localhost' && $_SERVER['SERVER_NAME'] !== '127.0.0.1')
-        ) {
+        // Force HTTPS in production / Railway / non-local environments
+        if (app()->environment('production') || !app()->isLocal() || isset($_SERVER['HTTP_X_FORWARDED_PROTO'])) {
             \Illuminate\Support\Facades\URL::forceScheme('https');
         }
 

@@ -143,7 +143,7 @@
             @endif
 
             <!-- Login Form -->
-            <form action="{{ route('login.post') }}" method="POST" class="space-y-5">
+            <form action="/login" method="POST" class="space-y-5">
                 @csrf
 
                 <!-- Username / Email Input -->

@@ -149,7 +149,7 @@
                         <p class="text-[10px] text-cyan-400 font-semibold truncate uppercase">{{ Auth::user()->role->name ?? 'SUPER ADMIN' }}</p>
                     </div>
                 </div>
-                <form action="{{ route('logout') }}" method="POST">
+                <form action="/logout" method="POST">
                     @csrf
                     <button type="submit" class="w-full flex items-center justify-center px-2 py-1.5 text-[11px] font-bold rounded-lg text-rose-400 hover:bg-rose-500/10 border border-rose-500/20 transition">
                         <i class="fa-solid fa-right-from-bracket mr-1.5"></i> Logout

@@ -33,6 +33,18 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        // 3. Bahali user (Super Admin)
+        User::updateOrCreate(
+            ['email' => 'bahali@noc.com'],
+            [
+                'name'     => 'Bahali',
+                'email'    => 'bahali@noc.com',
+                'password' => Hash::make('password'),
+                'role_id'  => $superAdminRole ? $superAdminRole->id : null,
+                'status'   => true,
+            ]
+        );
+
         // 3. Seeders for NOC & Attendance
         $this->call([
             AlertRuleSeeder::class,

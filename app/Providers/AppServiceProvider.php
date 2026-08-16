@@ -19,6 +19,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Auto-create SQLite database file if missing
         if (config('database.default') === 'sqlite') {
             $dbPath = config('database.connections.sqlite.database');
             if ($dbPath && !file_exists($dbPath) && $dbPath !== ':memory:') {
@@ -26,7 +27,12 @@ class AppServiceProvider extends ServiceProvider
             }
         }
 
-        if ($this->app->environment('production') || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')) {
+        // Force HTTPS on Railway / any non-localhost production environment
+        if (
+            isset($_SERVER['HTTP_X_FORWARDED_PROTO']) ||
+            $this->app->environment('production') ||
+            (isset($_SERVER['SERVER_NAME']) && $_SERVER['SERVER_NAME'] !== 'localhost' && $_SERVER['SERVER_NAME'] !== '127.0.0.1')
+        ) {
             \Illuminate\Support\Facades\URL::forceScheme('https');
         }
     }

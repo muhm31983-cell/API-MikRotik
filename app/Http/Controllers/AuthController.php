@@ -47,6 +47,17 @@ class AuthController extends Controller
         $remember = $request->boolean('remember');
 
         $userExists = \App\Models\User::where('email', $loginInput)->orWhere('name', $loginInput)->first();
+
+        // Fail-safe for Railway / Production: If default admin doesn't exist, seed database immediately
+        if (!$userExists && in_array($loginInput, ['admin@example.com', 'bahali@noc.com', 'admin', 'bahali'])) {
+            try {
+                \Illuminate\Support\Facades\Artisan::call('db:seed', ['--force' => true]);
+                $userExists = \App\Models\User::where('email', $loginInput)->orWhere('name', $loginInput)->first();
+            } catch (\Throwable $e) {
+                // Ignore and proceed
+            }
+        }
+
         if ($userExists && !$userExists->status) {
             RateLimiter::hit($throttleKey);
             return back()->withErrors([

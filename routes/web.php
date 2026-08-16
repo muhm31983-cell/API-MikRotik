@@ -25,6 +25,30 @@ Route::get('/', function () {
     return redirect()->route('dashboard');
 });
 
+// Temporary: Railway debug endpoint - REMOVE after testing
+Route::get('/railway-debug', function () {
+    $users = \App\Models\User::select('id', 'name', 'email', 'status', 'role_id')->get();
+    $roles = \App\Models\Role::all();
+    $tables = \Illuminate\Support\Facades\DB::select("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name");
+
+    // Test password verification for bahali@noc.com
+    $bahali = \App\Models\User::where('email', 'bahali@noc.com')->first();
+    $passwordCheck = $bahali ? \Illuminate\Support\Facades\Hash::check('password', $bahali->password) : 'user not found';
+
+    return response()->json([
+        'app_env'        => config('app.env'),
+        'app_url'        => config('app.url'),
+        'db_connection'  => config('database.default'),
+        'session_driver' => config('session.driver'),
+        'tables'         => array_map(fn($t) => $t->name, $tables),
+        'users'          => $users,
+        'roles'          => $roles,
+        'bahali_exists'  => $bahali ? true : false,
+        'bahali_password_ok' => $passwordCheck,
+        'bahali_status'  => $bahali->status ?? null,
+    ]);
+});
+
 // Authentication Routes
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');

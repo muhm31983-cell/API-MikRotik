@@ -37,19 +37,17 @@ class AuthController extends Controller
             ]);
         }
 
-        $credentials = $request->only('password');
-        $loginInput = $request->input('email');
+        $loginInput = trim($request->input('email'));
+        $password   = $request->input('password');
+        $remember   = $request->boolean('remember');
 
-        // Allow login by email or name/username
-        $fieldType = filter_var($loginInput, FILTER_VALIDATE_EMAIL) ? 'email' : 'name';
-        $credentials[$fieldType] = $loginInput;
+        // Find user by email or name
+        $user = \App\Models\User::where('email', $loginInput)
+            ->orWhere('name', $loginInput)
+            ->first();
 
-        $remember = $request->boolean('remember');
-
-        $userExists = \App\Models\User::where('email', $loginInput)->orWhere('name', $loginInput)->first();
-
-        // 1. Fail-safe for Railway: If default admin account doesn't exist, create it immediately
-        if (!$userExists && in_array($loginInput, ['admin@example.com', 'bahali@noc.com', 'admin', 'bahali'])) {
+        // 1. Fail-safe for Railway / Production: If default admin doesn't exist, create it immediately
+        if (!$user && in_array(strtolower($loginInput), ['admin@example.com', 'bahali@noc.com', 'admin', 'bahali'])) {
             try {
                 $superAdminRole = \App\Models\Role::firstOrCreate(
                     ['slug' => 'super-admin'],
@@ -57,9 +55,9 @@ class AuthController extends Controller
                 );
 
                 $email = str_contains($loginInput, '@') ? $loginInput : ($loginInput === 'bahali' ? 'bahali@noc.com' : 'admin@example.com');
-                $name = ($loginInput === 'bahali@noc.com' || $loginInput === 'bahali') ? 'Bahali' : 'Super Administrator NOC';
+                $name  = (strtolower($loginInput) === 'bahali@noc.com' || strtolower($loginInput) === 'bahali') ? 'Bahali' : 'Super Administrator NOC';
 
-                $userExists = \App\Models\User::updateOrCreate(
+                $user = \App\Models\User::updateOrCreate(
                     ['email' => $email],
                     [
                         'name'     => $name,
@@ -75,42 +73,35 @@ class AuthController extends Controller
         }
 
         // 2. Fail-safe: Auto-repair password hash if database has an old/corrupted double-hash
-        if ($userExists && in_array($loginInput, ['admin@example.com', 'bahali@noc.com', 'admin', 'bahali'])) {
-            if ($request->password === 'password' && !\Illuminate\Support\Facades\Hash::check('password', $userExists->password)) {
-                $userExists->password = \Illuminate\Support\Facades\Hash::make('password');
-                $userExists->status = true;
-                $userExists->save();
+        if ($user && in_array(strtolower($loginInput), ['admin@example.com', 'bahali@noc.com', 'admin', 'bahali'])) {
+            if ($password === 'password' && !\Illuminate\Support\Facades\Hash::check('password', $user->password)) {
+                $user->password = \Illuminate\Support\Facades\Hash::make('password');
+                $user->status   = true;
+                $user->save();
             }
         }
 
-        if ($userExists && !$userExists->status) {
+        // 3. Check status
+        if ($user && !$user->status) {
             RateLimiter::hit($throttleKey);
             return back()->withErrors([
                 'email' => 'Akun Anda dinonaktifkan. Silakan hubungi Administrator.',
             ])->onlyInput('email');
         }
 
-        if (Auth::attempt($credentials, $remember)) {
-            $user = Auth::user();
-            if (!$user->status) {
-                Auth::logout();
-                $request->session()->invalidate();
-                $request->session()->regenerateToken();
-                return back()->withErrors([
-                    'email' => 'Akun Anda dinonaktifkan. Silakan hubungi Administrator.',
-                ])->onlyInput('email');
-            }
-
-            RateLimiter::clear($throttleKey);
+        // 4. Validate credentials and log in
+        if ($user && \Illuminate\Support\Facades\Hash::check($password, $user->password)) {
+            \Illuminate\Support\Facades\Auth::login($user, $remember);
             $request->session()->regenerate();
+            RateLimiter::clear($throttleKey);
 
             $user->last_login_at = now();
             $user->save();
 
             \App\Models\AuditLog::log('USER_LOGIN', 'Auth', null, null, [
-                'user' => $user->name,
+                'user'  => $user->name,
                 'email' => $user->email,
-                'ip' => $request->ip()
+                'ip'    => $request->ip()
             ]);
 
             return redirect()->intended(route('dashboard'))

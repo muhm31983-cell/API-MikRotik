@@ -261,4 +261,200 @@ class MikrotikNocService
             ];
         }
     }
+
+    /**
+     * Get a comprehensive topology snapshot from a device.
+     * Reads interfaces (with comments), VLANs, neighbors, DHCP leases,
+     * IP addresses, and wireless registrations in a single connection.
+     */
+    public function getTopologySnapshot(MikrotikDevice $device): array
+    {
+        try {
+            $this->connectDevice($device, 3);
+            $this->api->setTimeout(5);
+
+            // 1. All interfaces with comments
+            $interfaces = $this->api->comm('/interface/print');
+            $formattedInterfaces = [];
+            foreach ($interfaces as $iface) {
+                if (!isset($iface['name'])) continue;
+                $isRun = isset($iface['running']) && ($iface['running'] === 'true' || $iface['running'] === true);
+                $isDisabled = isset($iface['disabled']) && ($iface['disabled'] === 'true' || $iface['disabled'] === true);
+
+                $formattedInterfaces[] = [
+                    'name'        => $iface['name'] ?? '',
+                    'type'        => $iface['type'] ?? 'ethernet',
+                    'mac_address' => $iface['mac-address'] ?? '',
+                    'comment'     => $iface['comment'] ?? '',
+                    'status'      => ($isRun && !$isDisabled) ? 'UP' : 'DOWN',
+                    'running'     => $isRun,
+                    'disabled'    => $isDisabled,
+                    'rx_byte'     => (int) ($iface['rx-byte'] ?? 0),
+                    'tx_byte'     => (int) ($iface['tx-byte'] ?? 0),
+                ];
+            }
+
+            // 2. VLANs
+            $vlans = [];
+            try {
+                $vlanData = $this->api->comm('/interface/vlan/print');
+                foreach ($vlanData as $v) {
+                    if (!isset($v['name'])) continue;
+                    $vlans[] = [
+                        'name'       => $v['name'] ?? '',
+                        'vlan_id'    => (int) ($v['vlan-id'] ?? 0),
+                        'interface'  => $v['interface'] ?? '',
+                        'comment'    => $v['comment'] ?? '',
+                        'disabled'   => isset($v['disabled']) && ($v['disabled'] === 'true' || $v['disabled'] === true),
+                    ];
+                }
+            } catch (\Exception $e) {
+                // VLANs may not exist on all devices
+            }
+
+            // 3. Bridges and bridge ports
+            $bridges = [];
+            try {
+                $bridgePorts = $this->api->comm('/interface/bridge/port/print');
+                foreach ($bridgePorts as $bp) {
+                    if (!isset($bp['interface'])) continue;
+                    $bridges[] = [
+                        'interface' => $bp['interface'] ?? '',
+                        'bridge'    => $bp['bridge'] ?? '',
+                        'comment'   => $bp['comment'] ?? '',
+                    ];
+                }
+            } catch (\Exception $e) {
+                // Bridges may not exist
+            }
+
+            // 4. Neighbors (MNDP/LLDP/CDP)
+            $neighbors = [];
+            try {
+                $neighborData = $this->api->comm('/ip/neighbor/print');
+                foreach ($neighborData as $n) {
+                    $neighbors[] = [
+                        'ip'          => $n['address'] ?? $n['address4'] ?? '',
+                        'mac_address' => $n['mac-address'] ?? '',
+                        'identity'    => $n['identity'] ?? 'Unknown',
+                        'platform'    => $n['platform'] ?? $n['board'] ?? '',
+                        'version'     => $n['version'] ?? '',
+                        'interface'   => $n['interface'] ?? '',
+                        'system_description' => $n['system-description'] ?? '',
+                    ];
+                }
+            } catch (\Exception $e) {
+                // Neighbors might fail
+            }
+
+            // 5. DHCP leases
+            $dhcpLeases = [];
+            try {
+                $leaseData = $this->api->comm('/ip/dhcp-server/lease/print');
+                foreach ($leaseData as $l) {
+                    if (!isset($l['address'])) continue;
+                    $dhcpLeases[] = [
+                        'address'     => $l['address'] ?? '',
+                        'mac_address' => $l['mac-address'] ?? '',
+                        'host_name'   => $l['host-name'] ?? '',
+                        'comment'     => $l['comment'] ?? '',
+                        'status'      => $l['status'] ?? 'waiting',
+                        'server'      => $l['server'] ?? '',
+                        'active'      => isset($l['status']) && $l['status'] === 'bound',
+                    ];
+                }
+            } catch (\Exception $e) {
+                // DHCP may not be configured
+            }
+
+            // 6. IP addresses per interface
+            $ipAddresses = [];
+            try {
+                $ipData = $this->api->comm('/ip/address/print');
+                foreach ($ipData as $ip) {
+                    if (!isset($ip['address'])) continue;
+                    $ipAddresses[] = [
+                        'address'   => $ip['address'] ?? '',
+                        'network'   => $ip['network'] ?? '',
+                        'interface' => $ip['interface'] ?? '',
+                        'comment'   => $ip['comment'] ?? '',
+                        'disabled'  => isset($ip['disabled']) && ($ip['disabled'] === 'true' || $ip['disabled'] === true),
+                    ];
+                }
+            } catch (\Exception $e) {
+                // IP addresses might fail
+            }
+
+            // 7. Wireless registrations (if wireless interface exists)
+            $wirelessClients = [];
+            try {
+                $wifiReg = $this->api->comm('/interface/wireless/registration-table/print');
+                foreach ($wifiReg as $w) {
+                    $wirelessClients[] = [
+                        'mac_address' => $w['mac-address'] ?? '',
+                        'interface'   => $w['interface'] ?? '',
+                        'signal'      => $w['signal-strength'] ?? '',
+                        'uptime'      => $w['uptime'] ?? '',
+                        'tx_rate'     => $w['tx-rate'] ?? '',
+                        'rx_rate'     => $w['rx-rate'] ?? '',
+                    ];
+                }
+            } catch (\Exception $e) {
+                // No wireless on this device
+            }
+
+            // 8. System identity
+            $identity = '';
+            try {
+                $identityData = $this->api->comm('/system/identity/print');
+                $identity = $identityData[0]['name'] ?? $device->name;
+            } catch (\Exception $e) {
+                $identity = $device->name;
+            }
+
+            $this->api->disconnect();
+
+            return [
+                'success'          => true,
+                'device_id'        => $device->id,
+                'device_name'      => $identity,
+                'device_ip'        => $device->ip,
+                'device_status'    => $device->status,
+                'cpu_load'         => $device->cpu_load,
+                'memory_usage'     => $device->memory_usage,
+                'uptime'           => $device->uptime,
+                'board_name'       => $device->board_name,
+                'routeros_version' => $device->routeros_version,
+                'interfaces'       => $formattedInterfaces,
+                'vlans'            => $vlans,
+                'bridges'          => $bridges,
+                'neighbors'        => $neighbors,
+                'dhcp_leases'      => $dhcpLeases,
+                'ip_addresses'     => $ipAddresses,
+                'wireless_clients' => $wirelessClients,
+            ];
+        } catch (Exception $e) {
+            Log::warning("Topology snapshot failed for [{$device->name}]: " . $e->getMessage());
+            return [
+                'success'          => false,
+                'device_id'        => $device->id,
+                'device_name'      => $device->name,
+                'device_ip'        => $device->ip,
+                'device_status'    => 'OFFLINE',
+                'cpu_load'         => 0,
+                'memory_usage'     => 0,
+                'uptime'           => '-',
+                'board_name'       => $device->board_name ?? '-',
+                'routeros_version' => $device->routeros_version ?? '-',
+                'interfaces'       => [],
+                'vlans'            => [],
+                'bridges'          => [],
+                'neighbors'        => [],
+                'dhcp_leases'      => [],
+                'ip_addresses'     => [],
+                'wireless_clients' => [],
+                'error'            => $e->getMessage(),
+            ];
+        }
+    }
 }

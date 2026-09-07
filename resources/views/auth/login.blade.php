@@ -43,23 +43,29 @@
         body { font-family: 'Inter', sans-serif; }
         .font-tech { font-family: 'Orbitron', sans-serif; }
         
-        /* Grid background pattern */
-        .bg-cyber-grid {
-            background-size: 40px 40px;
+        /* Luxury v7 Background Pattern */
+        .bg-luxury-v7 {
+            background-color: #050b14;
             background-image: 
-                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+                radial-gradient(ellipse at 10% 10%, rgba(6, 182, 212, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 90% 90%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+            background-position: center;
         }
 
         .glass-card {
-            background: rgba(15, 23, 42, 0.75);
+            background: linear-gradient(145deg, rgba(15,23,42,0.9), rgba(15,23,42,0.7));
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(56, 189, 248, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255,255,255,0.05);
         }
 
         .glass-card:hover {
-            border-color: rgba(56, 189, 248, 0.35);
+            border-color: rgba(34, 211, 238, 0.3);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(34, 211, 238, 0.2);
         }
 
         /* Scanline effect */
@@ -76,65 +82,81 @@
             85% { opacity: 1; }
             100% { top: 100%; opacity: 0; }
         }
+
+        /* Modern Input styles */
+        .input-v7 {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.05);
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.02);
+            transition: all 0.3s;
+        }
+        .input-v7:focus {
+            background: rgba(255,255,255,0.05);
+            border-color: rgba(34, 211, 238, 0.5);
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.02), 0 0 0 2px rgba(34, 211, 238, 0.1);
+        }
+        .btn-luxury {
+            background: linear-gradient(135deg, #0e7490, #22d3ee);
+            box-shadow: 0 10px 20px -5px rgba(6, 182, 212, 0.4);
+        }
+        .btn-luxury:hover {
+            background: linear-gradient(135deg, #0891b2, #06b6d4);
+            box-shadow: 0 15px 25px -5px rgba(6, 182, 212, 0.5);
+        }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4 relative overflow-hidden bg-cyber-grid selection:bg-cyan-500 selection:text-slate-950">
+<body class="bg-luxury-v7 text-slate-100 min-h-screen flex items-center justify-center p-4 relative overflow-hidden selection:bg-cyan-500 selection:text-slate-950">
 
     <!-- Scanline effect across screen -->
     <div class="scanline pointer-events-none z-50"></div>
-
-    <!-- Glowing Background Ambient Orbs -->
-    <div class="absolute -top-32 -left-32 w-96 h-96 bg-cyan-600/20 rounded-full blur-[120px] pointer-events-none animate-pulse-slow"></div>
-    <div class="absolute top-1/2 -right-32 w-[30rem] h-[30rem] bg-blue-600/15 rounded-full blur-[140px] pointer-events-none animate-pulse-slow"></div>
-    <div class="absolute -bottom-32 left-1/3 w-96 h-96 bg-indigo-600/20 rounded-full blur-[120px] pointer-events-none animate-pulse-slow"></div>
 
     <!-- Main Container -->
     <div class="w-full max-w-md relative z-10">
 
         <!-- Top System Status Bar -->
-        <div class="flex items-center justify-between px-4 py-2 mb-3 rounded-xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-md text-[11px] text-slate-400 font-mono">
+        <div class="flex items-center justify-between px-5 py-3 mb-4 rounded-xl glass-card text-[11px] text-slate-300 font-mono">
             <div class="flex items-center space-x-2">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                <span class="text-emerald-400 font-semibold">SYSTEM ONLINE</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#10b981]"></span>
+                <span class="text-emerald-400 font-bold tracking-widest">SYSTEM ONLINE</span>
             </div>
-            <div class="flex items-center space-x-3">
-                <span><i class="fa-solid fa-shield-halved text-cyan-400 mr-1"></i>SECURED</span>
-                <span><i class="fa-solid fa-bolt text-amber-400 mr-1"></i>v2.4.0</span>
+            <div class="flex items-center space-x-4">
+                <span><i class="fa-solid fa-shield-halved text-cyan-400 mr-1.5"></i>SECURED</span>
+                <span class="text-purple-400"><i class="fa-solid fa-bolt mr-1.5"></i>v7.0.0</span>
             </div>
         </div>
 
         <!-- Login Card -->
-        <div class="glass-card rounded-3xl p-8 shadow-2xl transition-all duration-300 relative">
+        <div class="glass-card rounded-3xl p-8 transition-all duration-300 relative overflow-hidden">
             
             <!-- Futuristic Card Top Decoration -->
-            <div class="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-1 bg-gradient-to-r from-transparent via-cyan-400 to-transparent rounded-full shadow-[0_0_15px_#06b6d4]"></div>
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-cyan-400 via-purple-500 to-cyan-400 opacity-50"></div>
 
             <!-- Brand Header -->
-            <div class="text-center mb-8">
-                <div class="relative inline-flex mb-4">
+            <div class="text-center mb-10">
+                <div class="relative inline-flex mb-5">
                     <!-- Glowing aura -->
-                    <div class="absolute inset-0 bg-gradient-to-tr from-cyan-500 to-blue-600 rounded-2xl blur-md opacity-70 animate-pulse"></div>
+                    <div class="absolute inset-0 bg-gradient-to-tr from-cyan-400 to-purple-600 rounded-2xl blur-xl opacity-40 animate-pulse"></div>
                     <!-- Icon Box -->
-                    <div class="relative w-16 h-16 rounded-2xl bg-slate-900 border border-cyan-400/40 flex items-center justify-center text-cyan-400 text-3xl shadow-xl shadow-cyan-500/20">
-                        <i class="fa-solid fa-shield-cat"></i>
+                    <div class="relative w-20 h-20 rounded-2xl bg-slate-900 border border-cyan-400/30 flex items-center justify-center text-white text-4xl shadow-2xl">
+                        <i class="fa-solid fa-shield-cat bg-gradient-to-br from-cyan-300 to-purple-400 bg-clip-text text-transparent"></i>
                     </div>
                 </div>
 
-                <h1 class="font-tech text-2xl font-black tracking-widest text-white uppercase bg-gradient-to-r from-white via-cyan-200 to-blue-400 bg-clip-text text-transparent">
+                <h1 class="font-tech text-3xl font-black tracking-widest text-white uppercase bg-gradient-to-r from-white via-cyan-200 to-cyan-400 bg-clip-text text-transparent">
                     CYBERITNET
                 </h1>
-                <p class="text-xs text-cyan-400 font-semibold tracking-wider uppercase mt-1">
+                <p class="text-[10px] text-purple-400 font-extrabold tracking-[0.2em] uppercase mt-2">
                     Infrastructure & Operations Control
                 </p>
             </div>
 
             <!-- Validation Errors -->
             @if($errors->any())
-                <div class="mb-6 p-4 rounded-2xl bg-rose-950/40 border border-rose-500/30 text-rose-300 text-xs shadow-lg backdrop-blur-md">
-                    <div class="flex items-center font-bold mb-1 text-rose-400">
-                        <i class="fa-solid fa-circle-exclamation mr-2 text-sm"></i> Authentication Failed
+                <div class="mb-6 p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs shadow-lg backdrop-blur-md">
+                    <div class="flex items-center font-black mb-2 text-rose-400 tracking-wider">
+                        <i class="fa-solid fa-circle-exclamation mr-2 text-sm"></i> AUTHENTICATION FAILED
                     </div>
-                    <ul class="list-disc list-inside space-y-1 pl-1 text-slate-300">
+                    <ul class="list-disc list-inside space-y-1 pl-1 text-rose-200/80">
                         @foreach($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach
@@ -143,64 +165,64 @@
             @endif
 
             <!-- Login Form -->
-            <form action="/login" method="POST" class="space-y-5">
+            <form action="/login" method="POST" class="space-y-6">
                 @csrf
 
                 <!-- Username / Email Input -->
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-widest mb-2 flex items-center justify-between">
+                    <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 flex items-center justify-between">
                         <span>Email / Identity</span>
                         <i class="fa-solid fa-user-gear text-slate-500"></i>
                     </label>
                     <div class="relative group">
-                        <div class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-500 group-focus-within:text-cyan-400 transition-colors">
+                        <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none text-slate-500 group-focus-within:text-cyan-400 transition-colors">
                             <i class="fa-solid fa-envelope"></i>
                         </div>
                         <input type="text" id="email" name="email" value="{{ old('email') }}" required autofocus
-                            class="w-full pl-10 pr-4 py-3 bg-slate-950/80 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 placeholder-slate-600 transition"
+                            class="input-v7 w-full pl-12 pr-4 py-3.5 rounded-xl text-white text-sm focus:outline-none placeholder-slate-600 font-medium"
                             placeholder="admin@example.com">
                     </div>
                 </div>
 
                 <!-- Password Input -->
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-widest mb-2 flex items-center justify-between">
+                    <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 flex items-center justify-between">
                         <span>Secret Password</span>
                         <i class="fa-solid fa-lock text-slate-500"></i>
                     </label>
                     <div class="relative group">
-                        <div class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-500 group-focus-within:text-cyan-400 transition-colors">
-                            <i class="fa-solid fa-key text-xs"></i>
+                        <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none text-slate-500 group-focus-within:text-purple-400 transition-colors">
+                            <i class="fa-solid fa-key text-sm"></i>
                         </div>
                         <input type="password" id="password" name="password" required
-                            class="w-full pl-10 pr-10 py-3 bg-slate-950/80 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 placeholder-slate-600 transition"
+                            class="input-v7 w-full pl-12 pr-12 py-3.5 rounded-xl text-white text-sm focus:outline-none placeholder-slate-600 font-medium"
                             placeholder="••••••••">
-                        <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-500 hover:text-slate-300 transition">
+                        <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 flex items-center pr-4 text-slate-500 hover:text-cyan-400 transition">
                             <i class="fa-solid fa-eye" id="toggleIcon"></i>
                         </button>
                     </div>
                 </div>
 
                 <!-- Remember Me & Reset Link -->
-                <div class="flex items-center justify-between text-xs pt-1">
+                <div class="flex items-center justify-between text-[11px] pt-1">
                     <label class="flex items-center text-slate-400 cursor-pointer select-none group">
-                        <input type="checkbox" name="remember" class="w-4 h-4 rounded bg-slate-950 border-slate-700 text-cyan-500 focus:ring-cyan-400 focus:ring-offset-slate-900 transition">
-                        <span class="ml-2 text-slate-300 group-hover:text-white transition">Keep session active</span>
+                        <input type="checkbox" name="remember" class="w-4 h-4 rounded bg-slate-900 border-slate-700 text-cyan-500 focus:ring-cyan-400 focus:ring-offset-slate-900 transition">
+                        <span class="ml-2 text-slate-400 group-hover:text-cyan-300 font-semibold transition tracking-wide">Keep session active</span>
                     </label>
                 </div>
 
                 <!-- Submit Button -->
                 <button type="submit"
-                    class="w-full py-3.5 px-4 bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-bold text-sm rounded-xl shadow-lg shadow-cyan-500/25 transition-all transform active:scale-[0.98] flex items-center justify-center space-x-2 group">
+                    class="btn-luxury w-full py-4 px-4 text-white font-black tracking-widest text-sm rounded-xl transition-all transform active:scale-[0.98] flex items-center justify-center space-x-3 group mt-4 border border-cyan-400/30">
                     <span>INITIALIZE DASHBOARD</span>
-                    <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                    <i class="fa-solid fa-arrow-right group-hover:translate-x-1.5 transition-transform"></i>
                 </button>
             </form>
 
             <!-- Bottom Brand Info -->
-            <div class="mt-8 pt-4 border-t border-slate-800/80 text-center flex items-center justify-between text-[11px] text-slate-500">
+            <div class="mt-8 pt-5 border-t border-slate-700/50 text-center flex items-center justify-between text-[10px] text-slate-500 font-bold uppercase tracking-wider">
                 <span>&copy; {{ date('Y') }} CyberITNet</span>
-                <span class="text-cyan-400/80 font-mono"><i class="fa-solid fa-shield text-[10px] mr-1"></i>NOC Enterprise</span>
+                <span class="text-purple-400/80"><i class="fa-solid fa-shield text-[10px] mr-1"></i>NOC Enterprise</span>
             </div>
         </div>
     </div>

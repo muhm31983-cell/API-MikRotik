@@ -52,6 +52,7 @@ Route::middleware(['auth'])->group(function () {
 
     // 6. Network Topology Visualizer
     Route::get('/topology', [TopologyController::class, 'index'])->name('topology.index');
+    Route::get('/topology/data', [TopologyController::class, 'getTopologyData'])->name('topology.data');
 
     // 7. Alert System & Rules
     Route::get('/alerts', [AlertController::class, 'index'])->name('alerts.index');
